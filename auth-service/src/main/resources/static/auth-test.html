@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f7fb">
+    <title>RideFlow | Auth Service Check</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/auth-test.css">
+    <script src="/auth-test.js" defer></script>
+</head>
+<body>
+<main class="shell">
+    <header class="topbar">
+        <a class="brand" href="/auth-test.html" aria-label="RideFlow Auth Service Check home">
+            <span class="brand-mark">R</span>
+            <span>RideFlow <small>AUTH SERVICE</small></span>
+        </a>
+        <span class="local-badge"><span class="status-dot"></span> Local development</span>
+    </header>
+
+    <section class="intro">
+        <p class="eyebrow">TEMPORARY DEVELOPER TOOL</p>
+        <h1>Check your auth flow.</h1>
+        <p class="intro-copy">Create a test account, sign in, and call the protected profile endpoint from one page.</p>
+    </section>
+
+    <div class="notice" role="note">
+        <strong>For local testing only.</strong> This page sends requests to the Auth Service running on this same origin. Use test credentials, not a real password.
+    </div>
+
+    <section class="workspace" aria-label="Authentication actions">
+        <article class="card">
+            <div class="card-heading">
+                <span class="step">01</span>
+                <div><h2>Create an account</h2><p>Registration assigns the RIDER role.</p></div>
+            </div>
+            <form id="register-form">
+                <div class="field-row">
+                    <label>First name<input name="firstName" autocomplete="given-name" required maxlength="100" placeholder="Asha"></label>
+                    <label>Last name<input name="lastName" autocomplete="family-name" required maxlength="100" placeholder="Patel"></label>
+                </div>
+                <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="asha@example.test"></label>
+                <label>Password<input name="password" type="password" autocomplete="new-password" required minlength="1" placeholder="Use a test password"></label>
+                <button class="button button-secondary" type="submit">Register account <span aria-hidden="true">→</span></button>
+            </form>
+            <div id="register-result" class="result" aria-live="polite" hidden></div>
+        </article>
+
+        <article class="card">
+            <div class="card-heading">
+                <span class="step">02</span>
+                <div><h2>Sign in</h2><p>Get a short-lived access token.</p></div>
+            </div>
+            <form id="login-form">
+                <label>Email address<input name="email" type="email" autocomplete="username" required placeholder="asha@example.test"></label>
+                <label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your test password"></label>
+                <button class="button button-primary" type="submit">Sign in <span aria-hidden="true">→</span></button>
+            </form>
+            <div id="login-result" class="result" aria-live="polite" hidden></div>
+        </article>
+
+        <article class="card profile-card">
+            <div class="card-heading">
+                <span class="step">03</span>
+                <div><h2>Check your session</h2><p>Call <code>GET /api/v1/auth/me</code> with the bearer token.</p></div>
+            </div>
+            <div class="token-state">
+                <span id="token-indicator" class="token-indicator"></span>
+                <div><strong id="token-label">No access token</strong><span id="token-detail">Sign in to enable the profile check.</span></div>
+            </div>
+            <div class="button-row">
+                <button id="me-button" class="button button-primary" type="button" disabled>Load my profile <span aria-hidden="true">→</span></button>
+                <button id="clear-button" class="button button-quiet" type="button" disabled>Clear token</button>
+            </div>
+            <div id="me-result" class="result profile-result" aria-live="polite" hidden></div>
+        </article>
+    </section>
+
+    <section class="activity card" aria-labelledby="activity-title">
+        <div class="activity-heading">
+            <div><p class="eyebrow">REQUEST LOG</p><h2 id="activity-title">What the service returned</h2></div>
+            <button id="clear-log" class="text-button" type="button">Clear log</button>
+        </div>
+        <div id="activity-log" class="log-empty">Your request results will appear here.</div>
+    </section>
+
+    <footer>
+        <span>RideFlow Auth Service · temporary local test page</span>
+        <span>Access tokens are kept in this browser tab only.</span>
+    </footer>
+</main>
+</body>
+</html>

@@ -1,6 +1,8 @@
 package com.autoservice.booking_service.client;
 
-import org.springframework.beans.factory.annotation.Value;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
@@ -11,13 +13,16 @@ import org.springframework.web.server.ResponseStatusException;
 @Component
 public class VehicleClient {
 
+    private static final Logger log =
+            LoggerFactory.getLogger(VehicleClient.class);
+
     private final RestClient restClient;
 
     public VehicleClient(
-            @Value("${services.vehicle.base-url}") String vehicleServiceBaseUrl
+            @LoadBalanced RestClient.Builder loadBalancedRestClientBuilder
     ) {
-        this.restClient = RestClient.builder()
-                .baseUrl(vehicleServiceBaseUrl)
+        this.restClient = loadBalancedRestClientBuilder
+                .baseUrl("http://vehicle-service")
                 .build();
     }
 
@@ -35,6 +40,12 @@ public class VehicleClient {
             );
 
         } catch (RestClientException exception) {
+            log.error(
+                    "Vehicle Service call failed for vehicleId={}",
+                    vehicleId,
+                    exception
+            );
+
             throw new ResponseStatusException(
                     HttpStatus.SERVICE_UNAVAILABLE,
                     "Vehicle Service is unavailable"

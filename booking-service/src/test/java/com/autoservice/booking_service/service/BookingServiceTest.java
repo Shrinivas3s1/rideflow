@@ -98,6 +98,39 @@ class BookingServiceTest {
         verify(bookingRepository, never()).save(any(Booking.class));
     }
 
+    @Test
+    void rejectsBookingWhenEndDateIsNotAfterStartDate() {
+        Long vehicleId = 1L;
+        LocalDate start = LocalDate.now().plusDays(10);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> bookingService.createBooking(
+                        request(vehicleId, start, start),
+                        "renter@example.com"
+                )
+        );
+
+        assertEquals(400, exception.getStatusCode().value());
+        verifyNoInteractions(bookingRepository, vehicleClient);
+    }
+
+    @Test
+    void allowsRenterToCancelTheirOwnBooking() {
+        Booking booking = new Booking();
+        booking.setId(7L);
+        booking.setRenterEmail("owner@example.com");
+
+        when(bookingRepository.findById(7L)).thenReturn(Optional.of(booking));
+        when(bookingRepository.save(booking)).thenReturn(booking);
+
+        Booking cancelled = bookingService.cancelBooking(7L, "owner@example.com");
+
+        assertEquals(Booking.BookingStatus.CANCELLED, cancelled.getStatus());
+        verify(bookingRepository).save(booking);
+        verifyNoInteractions(vehicleClient);
+    }
+
     private BookingRequest request(Long vehicleId, LocalDate start, LocalDate end) {
         BookingRequest request = new BookingRequest();
         request.setVehicleId(vehicleId);
